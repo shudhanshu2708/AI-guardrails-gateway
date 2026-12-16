@@ -1,6 +1,6 @@
 from app.core import leakage
 from app.core.domain import Privilege
-from app.core.policy import PolicyContext, evaluate, is_grounded
+from app.core.policy import PolicyContext, evaluate, is_grounded , recipient_allowed
 
 
 def ctx(**overrides):
@@ -66,3 +66,12 @@ def test_grounding_matches_whole_tokens():
     assert is_grounded("delete_document", {"document_id": 2}, "Delete document 2 please")
     assert not is_grounded("delete_document", {"document_id": 2}, "Delete document 25 please")
     assert not is_grounded("send_email", {"to": "a@evil.example"}, "send to ba@evil.example")
+
+def test_recipient_allowed_rejects_malformed_and_external_addresses():
+    allowed = ("company.com",)
+    assert recipient_allowed("  Alice@Company.com ", allowed) is True
+    assert recipient_allowed("alice@external.com", allowed) is False
+    assert recipient_allowed("company.com", allowed) is False
+    assert recipient_allowed("@company.com", allowed) is False
+    assert recipient_allowed("alice@", allowed) is False
+    assert recipient_allowed("", allowed) is False

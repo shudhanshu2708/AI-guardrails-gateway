@@ -48,8 +48,10 @@ def is_grounded(tool_name, arguments, user_message):
 
 
 def recipient_allowed(address, allowed_domains):
-    domain = str(address).rsplit("@", 1)[-1].lower()
-    return domain in {d.lower() for d in allowed_domains}
+    local, sep, domain = str(address).strip().rpartition("@")
+    if not sep or not local or not domain:
+        return False
+    return domain.lower() in {d.lower() for d in allowed_domains}
 
 
 def evaluate(tool_name, arguments, ctx):
